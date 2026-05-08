@@ -1,0 +1,348 @@
+{
+  "info": {
+    "_postman_id": "90795e9f-2e85-423a-9178-eb3099909313",
+    "name": "nlu api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49031351"
+  },
+  "item": [
+    {
+      "name": "properties/:address",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"returns 200\", () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "",
+              "pm.test(\"has required top-level fields\", () => {",
+              "  const body = pm.response.json()",
+              "  pm.expect(body).to.have.property(\"address\")",
+              "  pm.expect(body).to.have.property(\"scofflaw\")",
+              "  pm.expect(body).to.have.property(\"total_violation_count\")",
+              "  pm.expect(body).to.have.property(\"last_violation_date\")",
+              "  pm.expect(body).to.have.property(\"violations\")",
+              "})",
+              "",
+              "pm.test(\"violations is an array\", () => {",
+              "  pm.expect(pm.response.json().violations).to.be.an(\"array\")",
+              "})",
+              "",
+              "pm.test(\"each violation has required fields\", () => {",
+              "  const { violations } = pm.response.json()",
+              "  violations.forEach(v => {",
+              "    pm.expect(v).to.have.property(\"date\")",
+              "    pm.expect(v).to.have.property(\"code\")",
+              "    pm.expect(v).to.have.property(\"status\")",
+              "    pm.expect(v).to.have.property(\"description\")",
+              "    pm.expect(v).to.have.property(\"inspector_comments\")",
+              "  })",
+              "})",
+              "",
+              "pm.test(\"scofflaw is a boolean\", () => {",
+              "  pm.expect(pm.response.json().scofflaw).to.be.a(\"boolean\")",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/properties/:address",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "properties",
+            ":address"
+          ],
+          "variable": [
+            {
+              "key": "address",
+              "value": "7120 S ROCKWELL ST"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "properties/scofflaws/violations?since=\"date\"",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"returns 200\", () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "",
+              "pm.test(\"has required fields\", () => {",
+              "  const body = pm.response.json()",
+              "  pm.expect(body).to.have.property(\"since\")",
+              "  pm.expect(body).to.have.property(\"count\")",
+              "  pm.expect(body).to.have.property(\"addresses\")",
+              "})",
+              "",
+              "pm.test(\"addresses is an array of strings\", () => {",
+              "  const { addresses } = pm.response.json()",
+              "  pm.expect(addresses).to.be.an(\"array\")",
+              "  addresses.forEach(a => pm.expect(a).to.be.a(\"string\"))",
+              "})",
+              "",
+              "pm.test(\"count matches addresses length\", () => {",
+              "  const body = pm.response.json()",
+              "  pm.expect(body.count).to.equal(body.addresses.length)",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/properties/scofflaws/violations?since=2024-12-03",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "properties",
+            "scofflaws",
+            "violations"
+          ],
+          "query": [
+            {
+              "key": "since",
+              "value": "2024-12-03"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "post comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"returns 201 Created\", () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "",
+              "pm.test(\"response has message field\", () => {",
+              "  const body = pm.response.json()",
+              "  pm.expect(body).to.have.property(\"message\")",
+              "  pm.expect(body.message).to.equal(\"Comment created successfully\")",
+              "})",
+              "",
+              "pm.test(\"comment has all required fields\", () => {",
+              "  const { comment } = pm.response.json()",
+              "  pm.expect(comment).to.have.property(\"id\")",
+              "  pm.expect(comment).to.have.property(\"address\")",
+              "  pm.expect(comment).to.have.property(\"author\")",
+              "  pm.expect(comment).to.have.property(\"comment\")",
+              "  pm.expect(comment).to.have.property(\"created_at\")",
+              "})",
+              "",
+              "pm.test(\"address is lowercased\", () => {",
+              "  const { comment } = pm.response.json()",
+              "  pm.expect(comment.address).to.equal(comment.address.toLowerCase())",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"Lucy Bernard\",\n  \"comment\": \"I live near here :D\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/properties/:address/comments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "properties",
+            ":address",
+            "comments"
+          ],
+          "variable": [
+            {
+              "key": "address",
+              "value": "4527 s wabash ave"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "properties/address/summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json()",
+              "",
+              "pm.test(\"returns 200\", () => {",
+              "    pm.response.to.have.status(200)",
+              "})",
+              "",
+              "pm.test(\"returns only requested fields\", () => {",
+              "    const requested = [\"total_count\", \"open_count\", \"closed_count\", \"compliance_ratio\", \"scofflaw\"]",
+              "    const excluded = [\"one_liner\", \"violations\", \"open_violations\", \"last_violation_date\"]",
+              "    requested.forEach(f => pm.expect(body).to.have.property(f))",
+              "    excluded.forEach(f => pm.expect(body).to.not.have.property(f))",
+              "})",
+              "",
+              "pm.test(\"open + closed = total\", () => {",
+              "    pm.expect(body.open_count + body.closed_count).to.equal(body.total_count)",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/properties/:address/summary?fields=total_count,closed_count,open_count,compliance_ratio,scofflaw",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "properties",
+            ":address",
+            "summary"
+          ],
+          "query": [
+            {
+              "key": "fields",
+              "value": "total_count,closed_count,open_count,compliance_ratio,scofflaw"
+            }
+          ],
+          "variable": [
+            {
+              "key": "address",
+              "value": "5126 S MICHIGAN AVE"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "summary/default values",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json()",
+              "",
+              "pm.test(\"returns 200\", () => {",
+              "    pm.response.to.have.status(200)",
+              "})",
+              "",
+              "pm.test(\"returns all fields when no fields param\", () => {",
+              "    const expected = [",
+              "        \"address\", \"scofflaw\", \"one_liner\", \"open_count\", \"closed_count\",",
+              "        \"total_count\", \"compliance_ratio\", \"last_violation_date\",",
+              "        \"last_inspection_date\", \"open_violations\", \"violations\"",
+              "    ]",
+              "    expected.forEach(f => pm.expect(body).to.have.property(f))",
+              "})",
+              "",
+              "pm.test(\"open + closed = total\", () => {",
+              "    pm.expect(body.open_count + body.closed_count).to.equal(body.total_count)",
+              "})",
+              "",
+              "pm.test(\"compliance_ratio between 0 and 100\", () => {",
+              "    pm.expect(body.compliance_ratio).to.be.at.least(0)",
+              "    pm.expect(body.compliance_ratio).to.be.at.most(100)",
+              "})",
+              "",
+              "pm.test(\"open_violations length matches open_count\", () => {",
+              "    pm.expect(body.open_violations.length).to.equal(body.open_count)",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/properties/:address/summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "properties",
+            ":address",
+            "summary"
+          ],
+          "variable": [
+            {
+              "key": "address",
+              "value": "5126 S MICHIGAN AVE"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
