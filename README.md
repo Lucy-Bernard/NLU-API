@@ -116,11 +116,21 @@ npm install
 Create a `.env` file in `server/` with the following:
 
 ```env
-PGDATABASE="{Database}"
-PGHOST="{Hostname}.oregon-postgres.render.com"
-PGPASSWORD="{Password}"
+PGDATABASE={Database}
+PGHOST={Hostname}.oregon-postgres.render.com
+PGPASSWORD={Password}
 PGPORT={Port}
-PGUSER="{Username}"
+PGUSER={Username}
+```
+
+Example:
+
+```env
+PGDATABASE=happydata
+PGHOST=ahostname.oregon-postgres.render.com
+PGPASSWORD=supersecretpassword
+PGPORT=1234
+PGUSER=MisterHappy
 ```
 
 Notes:
