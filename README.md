@@ -297,7 +297,7 @@ I chose Node.js and Express because:
 
 ### Database — PostgreSQL
 
-Any relational database would work here. The intended use case depends on concurrency (renters, attorneys, and city inspectors all querying the API in real time). PostgreSQL offers connection pooling and concurrent write support. I also chose it because I'm already familiar with setting it up, writing queries against it, and deploying it on Render.
+Any relational database would work here. I chose PostgreSQL because it has strong concurrency support because I'm already familiar with setting it up and writing queries against it.
 
 Non-relational databses were ruled out due to the use case relying heavily on the joining of data sets. SQLite was ruled out because it locks the entire database file on every write, making it unsuitable for concurrent access.
 
@@ -305,13 +305,11 @@ Non-relational databses were ruled out due to the use case relying heavily on th
 
 I considered three approaches:
 
-**Docker + local PostgreSQL + COPY** — I considered containerizing the app so the database runs locally and PostgreSQL's native COPY command becomes available. Decided against it because it introduces Docker setup assumptions, version compatibility risks, and added complexity. Documenting it as a future consideration felt stronger than building it for this scope.
+**Docker + local PostgreSQL + COPY** — I considered containerizing the app so the database runs locally and PostgreSQL's native COPY command becomes available. Decided against it because it introduces Docker setup assumptions, version compatibility risks, and added complexity.
 
 **City of Chicago API** — the datasets are available via API. Decided against it because it creates a live dependency on an external service at setup time. A network failure or rate limit during setup would leave the database in a partial state. The CSV files are a more reliable source for a one-time ingestion.
 
-**Chosen approach: batched streaming inserts** — stream the CSV file row by row using `csv-parse`, buffer rows into groups of 500, and insert each batch in a single parameterized `INSERT` statement. This avoids loading the entire file into memory and keeps round trips manageable (~140 for the violations file).
-
-A batch size of 500 was chosen because it stays well under PostgreSQL's parameter limit, keeps failed batches small and recoverable, and larger batches wouldn't meaningfully improve speed since the bottleneck is network latency, not query count.
+**Chosen approach: batched streaming inserts** — stream the CSV file row by row using `csv-parse`, buffer rows into groups of 500, and insert each batch in a single parameterized `INSERT` statement. This avoids loading the entire file into memory and keeps round trips manageable.
 
 ### Pagination
 
@@ -325,13 +323,9 @@ The API is designed as a standalone microservice. In a production system serving
 
 I considered storing property data in a dictionary keyed by address, where each entry would hold its associated violations and scofflaw records so the server could return data directly from memory instead of querying the database. I decided against it because the dataset is static, the indexed database queries are already fast enough, and maintaining an in-memory structure adds complexity without a meaningful gain for this scope.
 
-### JOIN Deduplication
-
-The scofflaws table contains multiple records per address because the city publishes the list twice yearly. A naive LEFT JOIN between violations and scofflaws multiplies violation rows by the number of matching scofflaw records. The queries use either `LIMIT 1` on a subquery (for existence checks) or `INTERSECT` (for the scofflaws+date endpoint) to avoid this multiplication.
-
 ### Owner Portfolio Endpoint
 
-I considered adding `GET /api/owners/:owner/properties` which would return all addresses associated with a given owner name from the scofflaws table. The use case is meaningful — a tenant renting from "Apex Property Management LLC" has no way of knowing that same owner controls a dozen other buildings with the same chronic violation patterns. I decided not to build it because owner names in the dataset are not standardized. "Apex LLC", "APEX LLC", and "Apex Property Management LLC" could all refer to the same owner but would return as separate results. Without a normalization step, the endpoint would produce unreliable results. It is noted as a future improvement.
+I considered adding `GET /api/owners/:owner/properties` which would return all addresses associated with a given owner name from the scofflaws table. The use case is meaningful — a tenant renting from "Apex Property Management LLC" has no way of knowing that same owner controls a dozen other buildings with the same chronic violation patterns. I decided not to build it because owner names in the dataset are not standardized. "Apex LLC", "APEX LLC", and "Apex Property Management LLC" could all refer to the same owner but would return as separate results. Without a normalization step, the endpoint would produce unreliable results.
 
 ---
 
