@@ -71,15 +71,15 @@ This project follows a strict four-layer architecture with dependency injection.
 Request → Route → Controller → Service → Repository → Database
 ```
 
-**Routes** ([routes/properties.js](routes/properties.js)) — URL mapping only. Pulls wired dependencies from the container and passes them into controller factory functions. No logic.
+**Routes** ([routes/properties.js](./server/routes/properties.js)) — URL mapping only. Pulls wired dependencies from the container and passes them into controller factory functions. No logic.
 
-**Controllers** ([controllers/propertiesController.js](controllers/propertiesController.js)) — HTTP only. Each controller is a function that takes its dependencies (service, sanitizers) as arguments and returns an Express handler. The handler extracts request data, validates inputs, calls the service, and sends JSON back. No Business Logic.
+**Controllers** ([controller/propertiesController.js](./server/controller/propertiesController.js)) — HTTP only. Each controller is a function that takes its dependencies (service, sanitizers) as arguments and returns an Express handler. The handler extracts request data, validates inputs, calls the service, and sends JSON back. No Business Logic.
 
-**Services** ([service/PropertyService.js](service/PropertyService.js), [service/CommentService.js](service/CommentService.js)) — business logic only. Calculates compliance ratios, finds the most recent violation date, separates open from closed violations, and builds plain language summaries. Receives raw data from the repository and shapes it for the client. No SQL, no HTTP.
+**Services** ([service/PropertyService.js](./server/service/PropertyService.js), [service/CommentService.js](./server/service/CommentService.js)) — business logic only. Calculates compliance ratios, finds the most recent violation date, separates open from closed violations, and builds plain language summaries. Receives raw data from the repository and shapes it for the client. No SQL, no HTTP.
 
-**Repositories** ([repository/PropertyRepository.js](repository/PropertyRepository.js), [repository/CommentRepository.js](repository/CommentRepository.js)) — SQL only. Returns raw database rows.
+**Repositories** ([repository/PropertyRepository.js](./server/repository/PropertyRepository.js), [repository/CommentRepository.js](./server/repository/CommentRepository.js)) — SQL only. Returns raw database rows.
 
-**Container** ([config/container.js](config/container.js)) — wires everything together. Instantiates the pool, creates repositories with the pool, creates services with repositories and utility functions, and exports a singleton. Swapping a dependency (e.g. replacing a repository with a mock for testing) is one line change here.
+**Container** ([config/container.js](./server/config/container.js)) — wires everything together. Instantiates the pool, creates repositories with the pool, creates services with repositories and utility functions, and exports a singleton. Swapping a dependency (e.g. replacing a repository with a mock for testing) is one line change here.
 
 This separation means each layer can be tested in isolation, changed without touching other layers, and reasoned about independently.
 
@@ -156,7 +156,7 @@ Server runs at `http://localhost:3000` by default.
 
 ## API Endpoints
 
-For complete API endpoint documentation, see [API.md](./API.md)
+For complete API endpoint documentation, see [API.md](./server/API.md)
 
 ### `GET /api/properties/:address`
 
