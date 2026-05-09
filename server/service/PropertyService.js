@@ -3,8 +3,28 @@
  * Orchestrates data access and business rules for properties.
  */
 
-export class PropertyService {
+import {
+  IPropertyService,
+  assertPropertyServiceInterface,
+} from "../contracts/IPropertyService.js";
+import { assertPropertyRepositoryInterface } from "../contracts/IPropertyRepository.js";
+
+export class PropertyService extends IPropertyService {
   constructor(propertyRepository, formatDate, formatViolation, buildOneLiner) {
+    super();
+    assertPropertyServiceInterface(this);
+    assertPropertyRepositoryInterface(propertyRepository);
+
+    if (
+      typeof formatDate !== "function" ||
+      typeof formatViolation !== "function" ||
+      typeof buildOneLiner !== "function"
+    ) {
+      throw new TypeError(
+        "PropertyService dependencies formatDate, formatViolation, and buildOneLiner must be functions",
+      );
+    }
+
     this.propertyRepository = propertyRepository;
     this.formatDate = formatDate;
     this.formatViolation = formatViolation;

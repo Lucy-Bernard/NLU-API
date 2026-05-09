@@ -36,7 +36,7 @@ server/
   server.js                   # app entry point — mounts routes, starts server
   routes/
     properties.js             # maps URLs to controller handler factories
-  controllers/
+  controller/
     propertiesController.js   # factory functions — HTTP only, no business logic
   service/
     PropertyService.js        # business logic
@@ -44,6 +44,11 @@ server/
   repository/
     PropertyRepository.js     # all SQL queries for violations and scofflaws
     CommentRepository.js      # all SQL queries for comments
+  contracts/
+    IPropertyService.js       # defines what any PropertyService must be able to do
+    ICommentService.js        # defines what any CommentService must be able to do
+    IPropertyRepository.js    # defines what any PropertyRepository must be able to do
+    ICommentRepository.js     # defines what any CommentRepository must be able to do
   config/
     database.js               # shared pg connection pool
     container.js              # dependency injection — wires all layers together
@@ -79,9 +84,11 @@ Request → Route → Controller → Service → Repository → Database
 
 **Repositories** ([repository/PropertyRepository.js](./server/repository/PropertyRepository.js), [repository/CommentRepository.js](./server/repository/CommentRepository.js)) — SQL only. Returns raw database rows.
 
+**Interfaces** ([contracts/IPropertyService.js](./server/contracts/IPropertyService.js), [contracts/ICommentService.js](./server/contracts/ICommentService.js), [contracts/IPropertyRepository.js](./server/contracts/IPropertyRepository.js), [contracts/ICommentRepository.js](./server/contracts/ICommentRepository.js)) — define the required method contracts for services and repositories. Dependencies are validated when the app starts so missing or incorrect implementations are caught immediately.
+
 **Container** ([config/container.js](./server/config/container.js)) — wires everything together. Instantiates the pool, creates repositories with the pool, creates services with repositories and utility functions, and exports a singleton. Swapping a dependency (e.g. replacing a repository with a mock for testing) is one line change here.
 
-This separation means each layer can be tested in isolation, changed without touching other layers, and reasoned about independently.
+Each layer has one job, so you can change, test, or replace any piece without touching the rest of the code.
 
 ---
 

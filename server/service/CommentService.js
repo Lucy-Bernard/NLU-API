@@ -3,8 +3,17 @@
  * Orchestrates data access and business rules for comments.
  */
 
-export class CommentService {
+import {
+  ICommentService,
+  assertCommentServiceInterface,
+} from "../contracts/ICommentService.js";
+import { assertCommentRepositoryInterface } from "../contracts/ICommentRepository.js";
+
+export class CommentService extends ICommentService {
   constructor(commentRepository) {
+    super();
+    assertCommentServiceInterface(this);
+    assertCommentRepositoryInterface(commentRepository);
     this.commentRepository = commentRepository;
   }
 

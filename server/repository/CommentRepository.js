@@ -3,8 +3,11 @@
  * Handles all SQL queries for comments.
  */
 
-export class CommentRepository {
+import { ICommentRepository } from "../contracts/ICommentRepository.js";
+
+export class CommentRepository extends ICommentRepository {
   constructor(pool) {
+    super();
     this.pool = pool;
   }
 

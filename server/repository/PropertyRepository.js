@@ -3,8 +3,11 @@
  * Handles all SQL queries for properties and violations.
  */
 
-export class PropertyRepository {
+import { IPropertyRepository } from "../contracts/IPropertyRepository.js";
+
+export class PropertyRepository extends IPropertyRepository {
   constructor(pool) {
+    super();
     this.pool = pool;
   }
 
